@@ -13,12 +13,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip block_battle.zip
+      - name: Unzip block_battle.zip and apply fixes
         run: |
           if [ -f "block_battle.zip" ]; then
             unzip -o block_battle.zip -d /tmp/bb_src
             cp -rf /tmp/bb_src/block_battle/* .
           fi
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          p_main = Path("lib/main.dart")
+          if p_main.exists():
+              p_main.write_text(
+                  p_main.read_text(encoding="utf-8").replace("        fontFamily: 'Roboto',\n", ""),
+                  encoding="utf-8",
+              )
+
+          p_fb = Path("lib/firebase_options.dart")
+          if p_fb.exists():
+              p_fb.write_text(
+                  p_fb.read_text(encoding="utf-8").replace("TargetPlatform.ios:", "TargetPlatform.iOS:"),
+                  encoding="utf-8",
+              )
+
+          p_veh = Path("lib/game/components/vehicle.dart")
+          if p_veh.exists():
+              p_veh.write_text(
+                  p_veh.read_text(encoding="utf-8").replace(
+                      "const Rect.fromLTWH(10, -13, w - 20, 6)",
+                      "Rect.fromLTWH(10, -13, w - 20, 6)",
+                  ),
+                  encoding="utf-8",
+              )
+          EOF
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
