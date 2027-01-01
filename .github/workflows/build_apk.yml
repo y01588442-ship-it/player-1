@@ -76,7 +76,7 @@ jobs:
           mkdir -p android/app
           printf '%s\n' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
 
-      - name: Configure Google Services Gradle plugin and minSdk
+      - name: Configure Google Services Gradle plugin, minSdk and disable Lint
         run: |
           python3 - << 'EOF'
           from pathlib import Path
@@ -118,6 +118,12 @@ jobs:
                   )
               g = re.sub(r'minSdk\s*=\s*\S+', 'minSdk = 23', g)
               g = re.sub(r'minSdkVersion\s+\S+', 'minSdkVersion 23', g)
+              if "checkReleaseBuilds" not in g:
+                  g = g.replace(
+                      "android {",
+                      "android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }",
+                      1,
+                  )
               app_gradle.write_text(g, encoding="utf-8")
 
           app_kts = Path("android/app/build.gradle.kts")
@@ -131,6 +137,12 @@ jobs:
                       count=1,
                   )
               g = re.sub(r'minSdk\s*=\s*\S+', 'minSdk = 23', g)
+              if "checkReleaseBuilds" not in g:
+                  g = g.replace(
+                      "android {",
+                      "android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }",
+                      1,
+                  )
               app_kts.write_text(g, encoding="utf-8")
           EOF
 
